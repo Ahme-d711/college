@@ -1,0 +1,33 @@
+sequenceDiagram
+  actor T as Department Staff
+  participant UI as Staff Interface
+  participant CM as Complaint Management
+  participant AS as Audit and Security
+  participant NO as Notification
+  participant DB as Database
+  T->>UI: open assigned complaint, choose Update Status
+  UI->>CM: updateStatus(complaintId, newStatus, resolutionSummary?)
+  CM->>AS: authorize(Staff, own department, complaint)
+  alt not staff of the assigned department
+    AS-->>CM: denied
+    CM-->>UI: access denied
+  else allowed
+    CM->>DB: load complaint (status)
+    CM->>CM: transition guard (T-06 or T-09, role Staff)
+    alt invalid transition
+      CM-->>UI: error, status unchanged
+    else newStatus = Resolved and summary missing or < 10 chars
+      CM-->>UI: resolution details required
+    else valid
+      CM->>DB: BEGIN transaction
+      opt newStatus = Resolved
+        CM->>DB: insert resolution (next resolution_no)
+      end
+      CM->>DB: update status, insert history (previous, new, user, time, details)
+      CM->>NO: notify Student
+      NO->>DB: insert notification
+      CM->>DB: COMMIT
+      CM-->>UI: success
+      UI-->>T: show new status
+    end
+  end

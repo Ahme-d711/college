@@ -1,0 +1,32 @@
+sequenceDiagram
+  actor S as Student
+  participant UI as Student Interface
+  participant CM as Complaint Management
+  participant FM as File Management
+  participant AS as Audit and Security
+  participant NO as Notification
+  participant DB as Database
+  S->>UI: fill form, attach images, tick "Submit anonymously"
+  UI->>CM: submitComplaint(data, images, isAnonymous=true)
+  CM->>AS: authorize(Student, SUBMIT)
+  AS-->>CM: allowed
+  CM->>CM: validate fields, category active
+  CM->>FM: validate + store images
+  FM->>FM: check extension, content, size <= 5 MB, count <= 5
+  FM->>FM: strip metadata (EXIF)
+  FM-->>CM: stored file keys
+  alt validation or file error
+    CM-->>UI: errors (nothing stored)
+    UI-->>S: show errors
+  else valid
+    CM->>DB: BEGIN transaction
+    CM->>DB: insert complaint (Submitted, isAnonymous=true)
+    CM->>DB: insert ComplaintSubmitters link (restricted store)
+    CM->>DB: insert attachments, first history record
+    CM->>NO: create confirmation notification
+    NO->>DB: insert notification
+    CM->>DB: COMMIT
+    CM-->>UI: complaintNo
+    UI-->>S: confirmation with complaint number
+  end
+  Note over CM,DB: Staff-facing queries never read ComplaintSubmitters

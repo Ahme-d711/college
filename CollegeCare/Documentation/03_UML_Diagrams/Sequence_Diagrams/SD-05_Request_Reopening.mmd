@@ -1,0 +1,31 @@
+sequenceDiagram
+  actor S as Student
+  participant UI as Student Interface
+  participant CM as Complaint Management
+  participant NO as Notification
+  participant DB as Database
+  S->>UI: open complaint, choose Request Reopening, enter reason
+  UI->>CM: requestReopening(complaintId, reason)
+  CM->>DB: load complaint, submitter link, latest resolution
+  alt not owner
+    CM-->>UI: access denied
+  else not eligible (status, window, pending request)
+    CM-->>UI: refused with reason
+  else reason shorter than 10 chars
+    CM-->>UI: validation error
+  else eligible (T-11 or T-12)
+    CM->>DB: BEGIN transaction
+    CM->>DB: insert request (Pending), unique pending per complaint
+    alt pending request already exists (concurrent)
+      DB-->>CM: constraint violation
+      CM->>DB: ROLLBACK
+      CM-->>UI: refused (one pending only)
+    else stored
+      CM->>DB: status = Reopening Requested, insert history
+      CM->>NO: notify all active Admins
+      NO->>DB: insert notifications
+      CM->>DB: COMMIT
+      CM-->>UI: success
+      UI-->>S: request pending
+    end
+  end

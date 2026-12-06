@@ -1,0 +1,32 @@
+sequenceDiagram
+  actor S as Student
+  participant UI as Student Interface
+  participant AU as Authentication Component
+  participant AS as Audit and Security
+  participant DB as Database
+  S->>UI: enter University ID + password
+  UI->>UI: validate fields not empty
+  UI->>AU: login(loginId, password)
+  AU->>DB: find user by loginId
+  DB-->>AU: user (hash, status, lockedUntil)
+  alt unknown user, Inactive or locked
+    AU->>AS: record LOGIN_FAILURE
+    AU-->>UI: generic failure message
+    UI-->>S: show error
+  else user active and not locked
+    AU->>AU: verify password hash
+    alt password wrong
+      AU->>DB: failedLoginCount + 1 (lock at 5)
+      AU->>AS: record LOGIN_FAILURE
+      AU-->>UI: generic failure message
+      UI-->>S: show error
+    else password correct
+      AU->>DB: reset failedLoginCount
+      AU->>AS: record LOGIN_SUCCESS
+      AU-->>UI: session + role
+      opt mustChangePassword
+        UI-->>S: open Change Password dialog
+      end
+      UI-->>S: open Student dashboard
+    end
+  end

@@ -1,0 +1,25 @@
+stateDiagram-v2
+  direction TB
+  [*] --> Submitted : T-01 Student submits<br/>[valid data]
+  Submitted --> UnderReview : T-02 Admin starts review
+  Submitted --> Rejected : T-03 Admin rejects<br/>[reason required]
+  UnderReview --> Assigned : T-04 Admin assigns<br/>[active department]
+  UnderReview --> Rejected : T-05 Admin rejects<br/>[reason required]
+  Assigned --> InProgress : T-06 Staff starts work<br/>[staff of assigned dept]
+  Assigned --> Assigned : T-07 Admin reassigns<br/>[reason required]
+  InProgress --> Assigned : T-08 Admin reassigns<br/>[reason required]
+  InProgress --> Resolved : T-09 Staff resolves<br/>[resolution summary provided]
+  Resolved --> Closed : T-10 Admin closes
+  Resolved --> ReopeningRequested : T-11 Student requests<br/>[eligible, none pending, reason]
+  Closed --> ReopeningRequested : T-12 Student requests<br/>[eligible, none pending, reason]
+  ReopeningRequested --> UnderReview : T-13 Admin approves
+  ReopeningRequested --> Closed : T-14 Admin rejects<br/>[reason required]
+  Rejected --> [*] : final
+  state "Under Review" as UnderReview
+  state "In Progress" as InProgress
+  state "Reopening Requested" as ReopeningRequested
+  note right of Rejected
+    Complaint rejection (final).
+    Differs from rejection of a
+    reopening request (T-14).
+  end note

@@ -1,0 +1,32 @@
+sequenceDiagram
+  actor A as Admin
+  participant UI as Admin Interface
+  participant CM as Complaint Management
+  participant NO as Notification
+  participant DB as Database
+  A->>UI: open Reopening Requests, review request
+  UI->>CM: getRequest(requestId)
+  CM->>DB: request, complaint, history, latest resolution
+  CM-->>UI: review data
+  A->>UI: Approve or Reject (+ reason)
+  UI->>CM: decide(requestId, approve, reason)
+  CM->>DB: BEGIN, lock request
+  alt request not Pending
+    CM->>DB: ROLLBACK
+    CM-->>UI: refused (already decided)
+  else approve (T-13)
+    CM->>DB: request = Approved, decided_by, decided_at
+    CM->>DB: complaint status = Under Review, insert history
+    CM->>NO: notify Student (approved)
+    CM->>DB: COMMIT
+    CM-->>UI: success, offer Assign (UC-13)
+  else reject with reason (T-14)
+    CM->>DB: request = Rejected, decision_reason
+    CM->>DB: complaint status = Closed, insert history
+    CM->>NO: notify Student with reason
+    CM->>DB: COMMIT
+    CM-->>UI: success
+  else reject without reason
+    CM->>DB: ROLLBACK
+    CM-->>UI: reason required
+  end

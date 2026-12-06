@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor A as Admin
+  participant UI as Admin Interface
+  participant CM as Complaint Management
+  participant AS as Audit and Security
+  participant NO as Notification
+  participant DB as Database
+  A->>UI: open complaint, choose Assign, select department
+  UI->>CM: assign(complaintId, departmentId)
+  CM->>AS: authorize(Admin, ASSIGN)
+  AS-->>CM: allowed
+  CM->>DB: load complaint (status) and department
+  alt status is not Under Review or department inactive
+    CM-->>UI: error (no change)
+  else valid (T-04)
+    CM->>DB: BEGIN transaction
+    CM->>DB: set previous assignment is_current = false (reassignment only)
+    CM->>DB: insert assignment (is_current = true)
+    CM->>DB: status = Assigned, insert history record
+    CM->>NO: notify Student and Staff of department
+    NO->>DB: insert notifications
+    CM->>DB: COMMIT
+    CM-->>UI: success
+    UI-->>A: show Assigned
+  end
+  Note over CM: Reassign (T-07, T-08) uses the same flow with a mandatory reason and status Assigned or In Progress

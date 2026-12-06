@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #1f3a5f;
+  --color-primary-700: #172d4a;
+  --color-primary-50: #e8eef7;
+  --color-accent: #1b8a8f;
+  --color-bg: #f4f6fa;
+  --color-border: #d5dce6;
+  --color-text: #1e2a3a;
+  --color-muted: #6b7a90;
+  --color-danger: #c0392b;
+  --color-success: #2e9e5b;
+  --color-warning-bg: #fff3cd;
+  --color-warning-text: #7a5b00;
+  --font-sans: "Inter", "Cairo", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  background: #f4f6fa;
+}
+body {
+  color: #1e2a3a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[lang="ar"] body {
+  font-family: "Cairo", "Noto Sans Arabic", "Inter", system-ui, sans-serif;
+}
+
+/* numbers and IDs keep LTR order inside RTL text */
+.ltr-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@keyframes slidein {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.zebra tbody tr:nth-child(even) {
+  background: #f8fafc;
+}

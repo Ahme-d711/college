@@ -1,0 +1,44 @@
+flowchart TD
+  S((Start)) --> A1
+  subgraph Student
+    A1[Fill complaint form:\ncategory, title, description,\nlocation, optional images] --> A2{Anonymous?}
+    A2 -- yes --> A3[Mark anonymous]
+    A2 -- no --> A4[Submit]
+    A3 --> A4
+  end
+  A4 --> V1{Valid data and files?}
+  subgraph System
+    V1 -- no --> V2[Show field errors]
+    V1 -- yes --> V3[Store complaint, files, secured submitter link,\nhistory; status = Submitted]
+    V3 --> V4[Notify Student with complaint number]
+  end
+  V2 --> A1
+  V4 --> M1
+  subgraph Admin
+    M1[Review complaint] --> M2{Valid and in scope?}
+    M2 -- no --> M3[Reject with reason\nstatus = Rejected]
+    M2 -- yes --> M4[status = Under Review\nAssign to department\nstatus = Assigned]
+  end
+  M3 --> N1[Notify Student] --> E1((End: Rejected))
+  M4 --> D1
+  subgraph Department Staff
+    D1[Start work\nstatus = In Progress] --> D2[Add internal notes]
+    D2 --> D3{Problem solved?}
+    D3 -- no, wrong department --> R1[Admin reassigns]
+    D3 -- no, still working --> D2
+    D3 -- yes --> D4[Record resolution summary\nstatus = Resolved]
+  end
+  R1 --> M4
+  D4 --> N2[Notify Student]
+  N2 --> C1[Admin closes\nstatus = Closed] 
+  N2 --> Q1{Student satisfied?}
+  subgraph Student feedback and reopening
+    Q1 -- yes --> Q2[Submit feedback\n1-5 stars] --> E2((End: Closed))
+    Q1 -- no --> Q3{Eligible to reopen?}
+    Q3 -- no --> E2
+    Q3 -- yes --> Q4[Submit reopening request with reason\nstatus = Reopening Requested]
+  end
+  C1 --> E2
+  Q4 --> AD1{Admin decision}
+  AD1 -- approve --> AD2[status = Under Review\nNotify Student] --> M4
+  AD1 -- reject with reason --> AD3[status = Closed\nNotify Student] --> E2

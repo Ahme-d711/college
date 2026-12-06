@@ -1,0 +1,20 @@
+digraph Context {
+  rankdir=LR; splines=true; nodesep=0.6; ranksep=2.6; fontname="Helvetica";
+  node [fontname="Helvetica", fontsize=12]; edge [fontname="Helvetica", fontsize=10, color="#44546A"];
+  sys [shape=circle, style=filled, fillcolor="#1F3A5F", fontcolor=white, width=2.6, fixedsize=true, fontsize=15, label="CollegeCare\nComplaints & Issue\nManagement System\n(P0)"];
+  node [shape=box, style="filled", fillcolor="#EAF1FB", color="#1F3A5F"];
+  Student [label="Student\n(confirmed)"]; Staff [label="Department Staff\n(confirmed)"]; Admin [label="Admin\n(confirmed)", fillcolor="#FDE9E7"];
+  node [style="filled,dashed", fillcolor="#FFF8E1", color="#B8860B"];
+  Notif [label="Notification Service\n(PROPOSED - assumption A-01)\ne-mail / SMS delivery"];
+  IdSrc [label="College Identity Source\n(PROPOSED - assumption A-02)\nSSO / student records"];
+  Student -> sys [label="login ID + password\ncomplaint data, images, anonymity choice\nreopening request + reason\nfeedback (1-5 stars, comment)"];
+  sys -> Student [label="complaint number, status, history\nnotifications\nresolution summary, decisions"];
+  Staff -> sys [label="login\nstatus updates\ninternal progress notes\nresolution details"];
+  sys -> Staff [label="assigned complaints (identity of\nanonymous submitters withheld)"];
+  Admin -> sys [label="login; assignment / reassignment\nreject / close complaint; user, department,\ncategory data; reopening decisions + reasons\nidentity-access request + justification"];
+  sys -> Admin [label="all complaints; reopening requests\nreports, feedback\nanonymous identity (only with permission)"];
+  sys -> Notif [label="notification messages\n(only if A-01 changes)", style=dashed, color="#B8860B", fontcolor="#8a6508"];
+  Notif -> sys [label="delivery status", style=dashed, color="#B8860B", fontcolor="#8a6508"];
+  sys -> IdSrc [label="credential check request", style=dashed, color="#B8860B", fontcolor="#8a6508"];
+  IdSrc -> sys [label="identity assertion / profile", style=dashed, color="#B8860B", fontcolor="#8a6508"];
+}

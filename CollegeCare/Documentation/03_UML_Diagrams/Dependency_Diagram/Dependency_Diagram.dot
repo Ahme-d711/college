@@ -1,0 +1,16 @@
+digraph Dep {
+  rankdir=TB; nodesep=0.7; ranksep=0.8; fontname="Helvetica";
+  node [shape=folder, style=filled, fillcolor="#EAF1FB", color="#1F3A5F", fontname="Helvetica", fontsize=12];
+  edge [color="#44546A", arrowhead=vee, fontname="Helvetica", fontsize=9];
+  P [label="Presentation Layer\n(student / staff / admin UIs,\nlocalization)"];
+  A [label="Application Layer\n(use-case services, transition guard)"];
+  D [label="Domain Layer\n(entities, rules, repository interfaces)", fillcolor="#E8F5E9"];
+  R [label="Persistence Layer\n(repository implementations)", fillcolor="#FFF4D6"];
+  S [label="Authentication and Security", fillcolor="#FDE9E7"];
+  N [label="Notification Management"]; F [label="File Management"]; RP [label="Reporting"]; L [label="Audit Logging", fillcolor="#FDE9E7"];
+  P -> A; P -> S;
+  A -> D; A -> S; A -> N; A -> F; A -> RP; A -> L;
+  S -> D; S -> L; N -> D; F -> D; RP -> D; L -> D;
+  R -> D [label="implements\ninterfaces of Domain"];
+  { rank=same; S; N; F; RP; L }
+}

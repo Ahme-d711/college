@@ -1,0 +1,131 @@
+erDiagram
+  ROLES ||--o{ USERS : has
+  ROLES ||--o{ ROLE_PERMISSIONS : has
+  PERMISSIONS ||--o{ ROLE_PERMISSIONS : in
+  USERS ||--o{ USER_PERMISSIONS : granted
+  PERMISSIONS ||--o{ USER_PERMISSIONS : in
+  DEPARTMENTS |o--o{ USERS : employs
+  DEPARTMENTS |o--o{ CATEGORIES : default_for
+  CATEGORIES ||--o{ COMPLAINTS : classifies
+  COMPLAINTS ||--|| COMPLAINT_SUBMITTERS : link
+  USERS ||--o{ COMPLAINT_SUBMITTERS : submits
+  COMPLAINTS ||--o{ ATTACHMENTS : has
+  COMPLAINTS ||--|{ COMPLAINT_HISTORY : logs
+  USERS |o--o{ COMPLAINT_HISTORY : changed_by
+  COMPLAINTS ||--o{ COMPLAINT_ASSIGNMENTS : routed
+  DEPARTMENTS ||--o{ COMPLAINT_ASSIGNMENTS : receives
+  USERS ||--o{ COMPLAINT_ASSIGNMENTS : assigned_by
+  COMPLAINTS ||--o{ PROGRESS_NOTES : has
+  USERS ||--o{ PROGRESS_NOTES : writes
+  COMPLAINTS ||--o{ COMPLAINT_RESOLUTIONS : resolved
+  USERS ||--o{ COMPLAINT_RESOLUTIONS : resolves
+  COMPLAINT_RESOLUTIONS ||--o| FEEDBACK : rated
+  COMPLAINTS ||--o{ REOPENING_REQUESTS : reopened
+  USERS ||--o{ REOPENING_REQUESTS : requests
+  USERS |o--o{ REOPENING_REQUESTS : decides
+  USERS ||--o{ NOTIFICATIONS : receives
+  COMPLAINTS |o--o{ NOTIFICATIONS : about
+  USERS |o--o{ AUDIT_LOGS : actor
+  COMPLAINTS |o--o{ AUDIT_LOGS : target
+  USERS { uuid id PK
+    varchar login_id UK
+    varchar full_name
+    varchar password_hash
+    int role_id FK
+    uuid department_id FK
+    varchar status
+    varchar preferred_language }
+  ROLES { int id PK
+    varchar name UK }
+  PERMISSIONS { int id PK
+    varchar code UK
+    boolean is_dedicated }
+  ROLE_PERMISSIONS { int role_id PK
+    int permission_id PK }
+  USER_PERMISSIONS { uuid id PK
+    uuid user_id FK
+    int permission_id FK
+    uuid granted_by FK
+    timestamp granted_at
+    timestamp revoked_at }
+  DEPARTMENTS { uuid id PK
+    varchar name_en UK
+    varchar name_ar
+    boolean is_active }
+  CATEGORIES { uuid id PK
+    varchar name_en UK
+    varchar name_ar
+    uuid default_department_id FK
+    boolean is_active }
+  COMPLAINTS { uuid id PK
+    varchar complaint_no UK
+    varchar title
+    text description
+    varchar location
+    uuid category_id FK
+    varchar status
+    boolean is_anonymous
+    timestamp submitted_at }
+  COMPLAINT_SUBMITTERS { uuid complaint_id PK
+    uuid student_id FK
+    timestamp created_at }
+  ATTACHMENTS { uuid id PK
+    uuid complaint_id FK
+    varchar stored_key UK
+    varchar mime_type
+    int size_bytes
+    char sha256 }
+  COMPLAINT_HISTORY { uuid id PK
+    uuid complaint_id FK
+    varchar previous_status
+    varchar new_status
+    uuid changed_by FK
+    text details
+    timestamp changed_at }
+  COMPLAINT_ASSIGNMENTS { uuid id PK
+    uuid complaint_id FK
+    uuid department_id FK
+    uuid assigned_by FK
+    text reason
+    boolean is_current
+    timestamp assigned_at }
+  PROGRESS_NOTES { uuid id PK
+    uuid complaint_id FK
+    uuid author_id FK
+    text note_text
+    timestamp created_at }
+  COMPLAINT_RESOLUTIONS { uuid id PK
+    uuid complaint_id FK
+    int resolution_no
+    uuid resolved_by FK
+    text summary
+    timestamp resolved_at }
+  REOPENING_REQUESTS { uuid id PK
+    uuid complaint_id FK
+    uuid requested_by FK
+    text reason
+    varchar status
+    uuid decided_by FK
+    text decision_reason
+    timestamp requested_at
+    timestamp decided_at }
+  FEEDBACK { uuid id PK
+    uuid resolution_id FK
+    smallint rating
+    text comment
+    timestamp submitted_at }
+  NOTIFICATIONS { uuid id PK
+    uuid user_id FK
+    uuid complaint_id FK
+    varchar type
+    text message
+    boolean is_read
+    timestamp created_at }
+  AUDIT_LOGS { uuid id PK
+    varchar event_type
+    uuid actor_user_id FK
+    uuid complaint_id FK
+    varchar outcome
+    text justification
+    varchar ip_address
+    timestamp created_at }

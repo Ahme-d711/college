@@ -1,0 +1,21 @@
+sequenceDiagram
+  actor S as Student
+  participant UI as Student Interface
+  participant CM as Complaint Management
+  participant DB as Database
+  S->>UI: open Resolved or Closed complaint, choose Give Feedback
+  UI-->>S: show form with latest resolution summary
+  S->>UI: select 1-5 stars, optional comment, submit
+  UI->>CM: submitFeedback(complaintId, rating, comment)
+  CM->>DB: load complaint, submitter link, latest resolution, existing feedback
+  alt not owner or status not Resolved/Closed
+    CM-->>UI: refused
+  else rating outside 1-5
+    CM-->>UI: validation error
+  else feedback already exists for this resolution
+    CM-->>UI: refused, show stored feedback
+  else valid
+    CM->>DB: insert feedback (unique per resolution)
+    CM-->>UI: success
+    UI-->>S: thank-you, rating shown read-only
+  end

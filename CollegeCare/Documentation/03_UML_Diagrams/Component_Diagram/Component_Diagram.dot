@@ -1,0 +1,20 @@
+digraph Components {
+  rankdir=TB; splines=true; nodesep=0.35; ranksep=0.9; fontname="Helvetica"; newrank=true;
+  node [shape=component, style=filled, fillcolor="#EAF1FB", color="#1F3A5F", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9, color="#44546A", arrowhead=vee, style=dashed];
+  subgraph cluster_ui { label="Presentation (interfaces)"; style=rounded; color="#7F8C8D"; fontsize=12;
+    SI [label="Student\nInterface"]; FI [label="Department Staff\nInterface"]; AI [label="Admin\nInterface"]; }
+  subgraph cluster_app { label="Application components"; style=rounded; color="#7F8C8D"; fontsize=12;
+    AU [label="Authentication\nComponent", fillcolor="#FFF4D6"]; CM [label="Complaint Management\nComponent\n(complaints, lifecycle, reopening,\nfeedback)"]; UM [label="User Management\nComponent"]; DM [label="Department Management\nComponent\n(departments, categories)"];
+    NO [label="Notification\nComponent"]; FM [label="File Management\nComponent"]; RP [label="Reporting\nComponent"]; AS [label="Audit and Security\nComponent\n(authorization, audit,\nidentity protection)", fillcolor="#FDE9E7"]; }
+  DB [label="Database\nComponent", shape=cylinder, fillcolor="#E8F5E9"];
+  SI -> AU [label="IAuth"]; FI -> AU; AI -> AU;
+  SI -> CM [label="IComplaint"]; FI -> CM; AI -> CM;
+  SI -> NO [label="INotification"]; FI -> NO; AI -> NO;
+  AI -> UM [label="IUser"]; AI -> DM [label="IDepartment"]; AI -> RP [label="IReport"];
+  CM -> NO [label="INotify"]; CM -> FM [label="IFile"]; CM -> AS [label="IAudit / IAuthorize"];
+  CM -> DM [label="IDepartmentLookup"];
+  AU -> UM [label="IUserLookup"]; AU -> AS [label="IAudit"];
+  UM -> AS [label="IAudit"]; DM -> AS [label="IAuthorize"]; RP -> AS [label="IAuthorize"];
+  CM -> DB [label="IRepository"]; AU -> DB; UM -> DB; DM -> DB; NO -> DB; RP -> DB; AS -> DB; FM -> DB [label="file metadata"];
+}

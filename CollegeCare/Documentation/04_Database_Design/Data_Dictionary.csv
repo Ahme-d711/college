@@ -1,0 +1,116 @@
+﻿Entity,Attribute,Type,Null,Key,Constraints,Description
+Roles,id,INTEGER,N,PK,,Role identifier
+Roles,name,VARCHAR(30),N,UK,"one of STUDENT, DEPARTMENT_STAFF, ADMIN",Role name
+Permissions,id,INTEGER,N,PK,,Permission identifier
+Permissions,code,VARCHAR(60),N,UK,uppercase code,"Permission code, for example VIEW_ANONYMOUS_IDENTITY"
+Permissions,description,VARCHAR(200),Y,,,Meaning
+Permissions,is_dedicated,BOOLEAN,N,,default false,True = never attached to a role (BR-05)
+RolePermissions,role_id,INTEGER,N,"PK, FK",FK Roles.id,Role
+RolePermissions,permission_id,INTEGER,N,"PK, FK",FK Permissions.id; permission.is_dedicated must be false,Permission
+Departments,id,UUID,N,PK,,Department identifier
+Departments,name_en,VARCHAR(100),N,UK,,English name
+Departments,name_ar,VARCHAR(100),N,UK,,Arabic name
+Departments,is_active,BOOLEAN,N,,default true,Inactive departments receive no assignments
+Departments,created_at,TIMESTAMP,N,,UTC,Creation time
+Users,id,UUID,N,PK,,User identifier
+Users,login_id,VARCHAR(30),N,UK,,University ID (Student) or Staff ID (Staff/Admin)
+Users,full_name,VARCHAR(120),N,,,Display name
+Users,password_hash,VARCHAR(255),N,,salted adaptive hash only,Password hash (NFR-05)
+Users,role_id,INTEGER,N,FK,FK Roles.id,Role
+Users,department_id,UUID,Y,FK,"FK Departments.id; required iff role = DEPARTMENT_STAFF, null otherwise (FR-66)",Department of a Staff member
+Users,status,VARCHAR(10),N,,"CHECK in (ACTIVE, INACTIVE)","Account status (FR-07, FR-61)"
+Users,preferred_language,CHAR(2),N,,"CHECK in (ar, en); default en",Interface language (FR-77)
+Users,failed_login_count,INTEGER,N,,default 0,Consecutive failed logins (FR-03)
+Users,locked_until,TIMESTAMP,Y,,UTC,End of lockout
+Users,must_change_password,BOOLEAN,N,,default true for new/reset,Forces password change (FR-08)
+Users,created_at,TIMESTAMP,N,,UTC,Creation time
+Users,last_login_at,TIMESTAMP,Y,,UTC,Last successful login
+UserPermissions,id,UUID,N,PK,,Grant identifier
+UserPermissions,user_id,UUID,N,FK,FK Users.id; user must be an Admin,Receiving Admin
+UserPermissions,permission_id,INTEGER,N,FK,FK Permissions.id,Granted permission
+UserPermissions,granted_by,UUID,N,FK,FK Users.id; grantor holds MANAGE_PERMISSIONS (FR-65),Grantor
+UserPermissions,granted_at,TIMESTAMP,N,,UTC,Grant time
+UserPermissions,revoked_at,TIMESTAMP,Y,,UTC,Revocation time; null = active
+UserPermissions,(unique),,,UK,"one active grant per (user_id, permission_id) where revoked_at is null",Prevents duplicate active grants
+Categories,id,UUID,N,PK,,Category identifier
+Categories,name_en,VARCHAR(100),N,UK,,English name
+Categories,name_ar,VARCHAR(100),N,UK,,Arabic name
+Categories,default_department_id,UUID,Y,FK,FK Departments.id,Suggested department (A-17)
+Categories,is_active,BOOLEAN,N,,default true,Inactive categories are not offered for new complaints
+Complaints,id,UUID,N,PK,,Complaint identifier
+Complaints,complaint_no,VARCHAR(16),N,UK,format CC-YYYY-NNNNNN,Public complaint number (FR-13)
+Complaints,title,VARCHAR(150),N,,length 5-150,Title
+Complaints,description,VARCHAR(2000),N,,length 20-2000,Description
+Complaints,location,VARCHAR(200),N,,length 3-200,Problem location
+Complaints,category_id,UUID,N,FK,FK Categories.id,Category
+Complaints,status,VARCHAR(20),N,,CHECK in the 8 statuses; changes only through the transition guard,Current status
+Complaints,is_anonymous,BOOLEAN,N,,default false,Anonymity flag (FR-12)
+Complaints,submitted_at,TIMESTAMP,N,,UTC,Submission time
+Complaints,updated_at,TIMESTAMP,N,,UTC,Last change
+ComplaintSubmitters,complaint_id,UUID,N,"PK, FK",FK Complaints.id; 1:1,Complaint
+ComplaintSubmitters,student_id,UUID,N,FK,FK Users.id; user must be a Student; encrypted at rest,Submitting Student
+ComplaintSubmitters,created_at,TIMESTAMP,N,,UTC,Link creation time
+Attachments,id,UUID,N,PK,,Attachment identifier
+Attachments,complaint_id,UUID,N,FK,FK Complaints.id; max 5 per complaint (FR-11),Complaint
+Attachments,stored_key,VARCHAR(200),N,UK,"generated, non-guessable","Storage key (original file name is not kept, so it cannot reveal identity)"
+Attachments,mime_type,VARCHAR(20),N,,"CHECK in (image/jpeg, image/png)",Verified content type
+Attachments,size_bytes,INTEGER,N,,CHECK 1 to 5242880,"Size, at most 5 MB (BR-10)"
+Attachments,sha256,CHAR(64),N,,,Content checksum
+Attachments,uploaded_at,TIMESTAMP,N,,UTC,Upload time
+ComplaintHistory,id,UUID,N,PK,,History identifier
+ComplaintHistory,complaint_id,UUID,N,FK,FK Complaints.id,Complaint
+ComplaintHistory,previous_status,VARCHAR(20),Y,,null only for the first record,Previous status
+ComplaintHistory,new_status,VARCHAR(20),N,,CHECK in the 8 statuses,New status (equal to previous status for a reassignment T-07)
+ComplaintHistory,changed_by,UUID,Y,FK,FK Users.id,Responsible user (masked as 'Anonymous' when it is the submitter of an anonymous complaint)
+ComplaintHistory,details,VARCHAR(1000),Y,,student-visible text,Reason or details
+ComplaintHistory,changed_at,TIMESTAMP,N,,UTC,Time of change
+ComplaintHistory,(rule),,,,append-only: no UPDATE or DELETE,FR-43
+ComplaintAssignments,id,UUID,N,PK,,Assignment identifier
+ComplaintAssignments,complaint_id,UUID,N,FK,FK Complaints.id,Complaint
+ComplaintAssignments,department_id,UUID,N,FK,FK Departments.id; department active at assignment,Receiving department
+ComplaintAssignments,assigned_by,UUID,N,FK,FK Users.id; Admin,Assigning Admin
+ComplaintAssignments,reason,VARCHAR(1000),Y,,mandatory for reassignment,Reassignment reason
+ComplaintAssignments,is_current,BOOLEAN,N,,unique: at most one true per complaint_id (FR-33),Current assignment flag
+ComplaintAssignments,assigned_at,TIMESTAMP,N,,UTC,Assignment time
+ProgressNotes,id,UUID,N,PK,,Note identifier
+ProgressNotes,complaint_id,UUID,N,FK,FK Complaints.id,Complaint
+ProgressNotes,author_id,UUID,N,FK,FK Users.id; Staff,Author
+ProgressNotes,note_text,VARCHAR(2000),N,,length 1-2000,Note
+ProgressNotes,created_at,TIMESTAMP,N,,UTC; append-only,Creation time
+ComplaintResolutions,id,UUID,N,PK,,Resolution identifier
+ComplaintResolutions,complaint_id,UUID,N,FK,FK Complaints.id,Complaint
+ComplaintResolutions,resolution_no,INTEGER,N,,unique with complaint_id; starts at 1,Sequence number within the complaint
+ComplaintResolutions,resolved_by,UUID,N,FK,FK Users.id; Staff,Resolving Staff member
+ComplaintResolutions,summary,VARCHAR(2000),N,,length 10-2000 (BR-19),Resolution details
+ComplaintResolutions,resolved_at,TIMESTAMP,N,,UTC,Time of resolution
+ReopeningRequests,id,UUID,N,PK,,Request identifier
+ReopeningRequests,complaint_id,UUID,N,FK,"FK Complaints.id; unique where status = PENDING (BR-18, FR-49)",Complaint
+ReopeningRequests,requested_by,UUID,N,FK,FK Users.id; the submitter Student,Requesting Student
+ReopeningRequests,reason,VARCHAR(1000),N,,length 10-1000,Student's reason
+ReopeningRequests,status,VARCHAR(10),N,,"CHECK in (PENDING, APPROVED, REJECTED)",Request status
+ReopeningRequests,requested_at,TIMESTAMP,N,,UTC,Request time
+ReopeningRequests,decided_by,UUID,Y,FK,FK Users.id; Admin; not null iff status <> PENDING,Deciding Admin
+ReopeningRequests,decided_at,TIMESTAMP,Y,,UTC; not null iff status <> PENDING,Decision time
+ReopeningRequests,decision_reason,VARCHAR(1000),Y,,not null when status = REJECTED (BR-15),Reason for the decision
+Feedback,id,UUID,N,PK,,Feedback identifier
+Feedback,resolution_id,UUID,N,"UK, FK",FK ComplaintResolutions.id; 1:0..1 (FR-56),Rated resolution
+Feedback,rating,SMALLINT,N,,CHECK 1 to 5 (BR-08),Stars
+Feedback,comment,VARCHAR(1000),Y,,,Optional comment
+Feedback,submitted_at,TIMESTAMP,N,,UTC,Submission time
+Notifications,id,UUID,N,PK,,Notification identifier
+Notifications,user_id,UUID,N,FK,FK Users.id,Recipient
+Notifications,complaint_id,UUID,Y,FK,FK Complaints.id,Related complaint
+Notifications,type,VARCHAR(40),N,,,"Event type, for example STATUS_CHANGED, REOPENING_DECIDED"
+Notifications,message,VARCHAR(500),N,,"no identity, no internal note text (FR-25)",Message text key/params
+Notifications,is_read,BOOLEAN,N,,default false,Read flag
+Notifications,created_at,TIMESTAMP,N,,UTC,Creation time
+Notifications,read_at,TIMESTAMP,Y,,UTC,Time read
+AuditLogs,id,UUID,N,PK,,Audit record identifier
+AuditLogs,event_type,VARCHAR(40),N,,"LOGIN_SUCCESS, LOGIN_FAILURE, ANON_IDENTITY_ACCESS, PERMISSION_GRANTED, PERMISSION_REVOKED",Event
+AuditLogs,actor_user_id,UUID,Y,FK,FK Users.id,Acting user (null for unknown login ID)
+AuditLogs,complaint_id,UUID,Y,FK,FK Complaints.id,Target complaint (identity access)
+AuditLogs,outcome,VARCHAR(10),N,,"CHECK in (SUCCESS, DENIED, FAILURE)",Result
+AuditLogs,justification,VARCHAR(1000),Y,,required for ANON_IDENTITY_ACCESS,Reason entered by the Admin
+AuditLogs,ip_address,VARCHAR(45),Y,,,Source address
+AuditLogs,details,VARCHAR(500),Y,,,Further details
+AuditLogs,created_at,TIMESTAMP,N,,UTC; append-only,Event time
