@@ -1,5 +1,7 @@
 # CollegeCare — Frontend Demo
 
+Live demo: https://ahme-d711.github.io/college/
+
 Frontend-only demo of the CollegeCare complaints management system (Next.js App Router + TypeScript + Tailwind CSS).
 There is no backend: a mock REST layer (`src/lib/api/`) simulates latency, validation errors, pagination,
 filtering and sorting, and persists all data in the browser's `localStorage` (seed data in `src/lib/mock/`).
@@ -28,3 +30,9 @@ Students log in with their University ID; Staff and Admins with their Staff ID. 
 "Login as Student / Staff / Admin" quick buttons.
 
 To restore the original data, use **Reset demo data** in the footer.
+
+## Deploy to GitHub Pages
+
+```bash
+npm run deploy   # builds a static export and pushes it to the gh-pages branch
+```
