@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: collegecare-db
+    environment:
+      POSTGRES_USER: collegecare
+      POSTGRES_PASSWORD: collegecare
+      POSTGRES_DB: collegecare
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U collegecare"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
